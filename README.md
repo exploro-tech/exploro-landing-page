@@ -25,7 +25,7 @@ It's a static site with no build step. Upload the folder as it is to any static 
 ## Editing
 - **Launch time:** `var LAUNCH = new Date('2026-12-25T00:00:00+05:30')` in the script near the bottom of `index.html`.
 - **Social links:** search for `instagram.com/exploro_india` and `linkedin.com/company/exploro-india`.
-- **Analytics:** paste your DataFast snippet where the comment says so in `<head>`.
+- **Analytics:** DataFast and Google Analytics 4 (`G-MWJY9E1YZN`, the same property as the web app) both load in `<head>`. Landing views are tagged `content_group = landing`. Links with a `data-ga` attribute send a `cta_click` event (`cta` = the attribute value), and gift drops send `gift_drop` at 1, 5, 20 and 50 gifts.
 
 ## Run locally
 ```
