@@ -13,6 +13,8 @@ It's a static site with no build step. Upload the folder as it is to any static 
 | `vendor/` | React 18.3.1, ReactDOM 18.3.1 and Babel standalone 7.29.0, served locally |
 | `assets/` | Logo, 3D room render, Santa sleigh, favicons, social preview (`og-xmas.jpg`) |
 | `robots.txt`, `sitemap.xml` | SEO |
+| `privacy/`, `terms/`, `delete-account/` | Legal pages served at `/privacy/`, `/terms/` and `/delete-account/`, linked from the footer and used in the Meta app settings |
+| `assets/legal.css` | Shared styles for the legal pages |
 
 ## Features
 - A live countdown (days, hours, minutes, seconds). When the timer reaches zero, the page switches to "We're live. Merry Christmas!" and shows a **Start exploring** button.
@@ -32,3 +34,15 @@ It's a static site with no build step. Upload the folder as it is to any static 
 npx serve .        # or: python3 -m http.server
 ```
 Open the page through a local server, not by double-clicking `index.html` (opening it with `file://` won't work).
+
+## Legal pages
+Static pages at https://exploro.in/privacy/, https://exploro.in/terms/ and https://exploro.in/delete-account/. Each page is self-contained HTML that loads `assets/legal.css`.
+
+They describe what the app really does (OTP sign-in, selfie and DigiLocker verification, credits and Razorpay, phone-number reveals, seller insights, the 30-day deletion grace period). Update them when those features change, and change the "Last updated" date.
+
+Before relying on them legally, fill in the registered company name, registered office address and the Grievance Officer's name (the DPDP Act requires a named officer), and have a lawyer review the text.
+
+Meta App Dashboard → App settings → Basic:
+- Privacy Policy URL: https://exploro.in/privacy/
+- Terms of Service URL: https://exploro.in/terms/
+- User data deletion → Data deletion instructions URL: https://exploro.in/delete-account/

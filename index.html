@@ -122,6 +122,9 @@ body{margin:0;overflow:hidden;background:#080B10}
 @media (hover:none){.hint-mouse{display:none}.hint-touch{display:inline}}
 
 /* ---------- mobile / tablet ---------- */
+.footer .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.footer .legal a{color:inherit;text-decoration:underline;text-decoration-color:rgba(117,128,124,.45);text-underline-offset:3px}
+.footer .legal a:hover,.footer .legal a:focus-visible{color:#E9EFEC;text-decoration-color:currentColor}
 @media (max-width:900px){
   body{overflow-x:hidden;overflow-y:auto}
   .main{height:auto!important;min-height:100vh!important;min-height:100svh!important}
@@ -251,6 +254,7 @@ body{margin:0;overflow:hidden;background:#080B10}
 
   <footer class="footer" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 0 clamp(20px, 4.5vw, 72px) clamp(14px, 2.6vh, 24px); font-size: 12.5px; color: #75807C">
     <span>© 2026 exploro · exploro.in</span>
+    <nav class="legal" aria-label="Legal"><a data-ga="footer_privacy" href="/privacy/">Privacy Policy</a><a data-ga="footer_terms" href="/terms/">Terms of Service</a><a data-ga="footer_delete_account" href="/delete-account/">Delete account</a></nav>
     <span>Pre-owned. Nearby. Verified.</span>
   </footer>
 </main>
