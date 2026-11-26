@@ -150,7 +150,13 @@ h1{margin:0;font-size:clamp(40px,min(5.6vw,8.6vh),88px);line-height:1;font-weigh
 .globe{position:relative;width:100%;aspect-ratio:520/560;animation:float 8s ease-in-out infinite;will-change:transform}
 @keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
 .globe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.globe.shake svg{animation:shake .9s cubic-bezier(.36,.07,.19,.97)}
+.gwrap{position:absolute;inset:0;transform-origin:50% 92%}
+.globe.shake .gwrap{animation:shake .9s cubic-bezier(.36,.07,.19,.97)}
+.g3d{position:absolute;left:10%;top:5.714%;width:80%;height:74.29%;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.g3d canvas{width:100%!important;height:100%!important;display:block}
+.globe.has3d .g3d{opacity:1}
+#gScene{transition:opacity .9s ease}
+.globe.has3d #gScene{opacity:0}
 @keyframes shake{10%,90%{transform:rotate(-2deg)}20%,80%{transform:rotate(3deg)}30%,50%,70%{transform:rotate(-5deg)}40%,60%{transform:rotate(5deg)}}
 .gsnow{animation:gfall linear infinite}
 @keyframes gfall{from{transform:translate3d(0,-40px,0)}to{transform:translate3d(var(--dx,10px),420px,0)}}
@@ -322,7 +328,7 @@ footer nav a:hover{color:#E9EFEC}
 
     <section class="visual r" style="animation-delay:.2s" aria-label="Countdown to launch">
       <div class="globe-tilt" id="globeTilt" role="img" aria-label="A snow globe with a small Bengaluru neighbourhood where a gift travels from one home to another">
-        <div class="globe" id="globe">
+        <div class="globe" id="globe"><div class="gwrap">
           <svg viewBox="0 0 520 560" aria-hidden="true">
             <defs>
               <clipPath id="gClip"><circle cx="260" cy="240" r="204"/></clipPath>
@@ -339,7 +345,7 @@ footer nav a:hover{color:#E9EFEC}
             <ellipse cx="260" cy="530" rx="200" ry="22" fill="url(#gShadow)"/>
             <circle cx="260" cy="240" r="236" fill="url(#gAur)" opacity=".45"/>
 
-            <g clip-path="url(#gClip)">
+            <g id="gScene"><g clip-path="url(#gClip)">
               <rect x="40" y="20" width="440" height="440" fill="url(#gSky)"/>
               <ellipse cx="200" cy="110" rx="190" ry="60" fill="url(#gAur)"/>
               <g fill="#fff"><circle cx="150" cy="90" r="1.3" class="tl" style="animation-duration:3s"/><circle cx="330" cy="70" r="1.1" class="tl" style="animation-duration:2.4s"/><circle cx="390" cy="130" r="1.4" class="tl" style="animation-duration:3.6s"/><circle cx="210" cy="60" r="1" class="tl" style="animation-duration:2.8s"/><circle cx="110" cy="160" r="1.1" class="tl" style="animation-duration:3.2s"/></g>
@@ -403,7 +409,10 @@ footer nav a:hover{color:#E9EFEC}
             </g>
 
             <circle cx="260" cy="240" r="206" fill="url(#gGlass)"/>
-            <circle cx="260" cy="240" r="206" fill="none" stroke="rgba(220,245,255,.35)" stroke-width="2"/>
+            <circle cx="260" cy="240" r="206" fill="none" stroke="rgba(220,245,255,.35)" stroke-width="2"/></g>
+          </svg>
+          <div class="g3d" id="g3d"></div>
+          <svg class="over" viewBox="0 0 520 560" aria-hidden="true">
             <path d="M118 130 A170 170 0 0 1 228 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".22"/>
             <path d="M104 168 A170 170 0 0 1 110 152" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".3"/>
 
@@ -413,7 +422,7 @@ footer nav a:hover{color:#E9EFEC}
             <text x="260" y="478" text-anchor="middle" font-family="Quicksand, Instrument Sans, sans-serif" font-size="30" font-weight="700" fill="#9FF5DF" letter-spacing="-0.5">exploro</text>
             <text x="260" y="499" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600" fill="#E9C98F" letter-spacing="3">BENGALURU · 25 · 12 · 2026</text>
           </svg>
-        </div>
+        </div></div>
       </div>
       <span class="gtip t-mouse">Click the globe to shake it</span>
       <div class="cdwrap" id="cdwrap">
@@ -484,7 +493,21 @@ footer nav a:hover{color:#E9EFEC}
   $('gFlakes').innerHTML = html;
 
   var globeEl = $('globe'), tilt = $('globeTilt');
-  function shake() { globeEl.classList.remove('shake'); void globeEl.offsetWidth; globeEl.classList.add('shake'); track('globe_shake'); }
+  var g3d = null; window.g3dShake = function () { shake(); };
+  function shake() { globeEl.classList.remove('shake'); void globeEl.offsetWidth; globeEl.classList.add('shake'); if (g3d) g3d.shake(); track('globe_shake'); }
+  if (!REDUCED && window.WebGLRenderingContext && typeof ResizeObserver === 'function') {
+    var start3d = function () {
+      import('./globe3d.js').then(function (m) {
+        g3d = m.mountGlobe($('g3d'), { lowPower: (navigator.hardwareConcurrency || 8) <= 4 });
+        requestAnimationFrame(function () { globeEl.classList.add('has3d'); });
+        window.__santaOff = true;
+        $('santa').style.display = 'none';
+        var tm = document.querySelector('#tip .t-mouse'), tt = document.querySelector('#tip .t-touch');
+        if (tm) tm.textContent = 'Click anywhere to drop a gift.'; if (tt) tt.textContent = 'Tap anywhere to drop a gift.';
+      }).catch(function () {});
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(start3d, { timeout: 1200 }); else setTimeout(start3d, 500);
+  }
   globeEl.addEventListener('animationend', function (e) { if (e.animationName === 'shake') globeEl.classList.remove('shake'); });
   tilt.addEventListener('click', shake);
   if (!REDUCED) window.addEventListener('pointermove', function (e) {
@@ -662,6 +685,7 @@ footer nav a:hover{color:#E9EFEC}
   }, { passive: true });
   window.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('a,button,input,label,form,.wl,.globe-tilt')) return;
+    if (window.__santaOff) { drop(e.clientX, e.clientY - 20); return; }
     if (e.pointerType === 'touch') { p.tx = e.clientX; p.ty = e.clientY; idle = performance.now(); setTimeout(drop, 380); }
     else drop();
   }, { passive: true });
@@ -675,15 +699,15 @@ footer nav a:hover{color:#E9EFEC}
       fx.parts.push({ x: x, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - (speed ? 1.2 : 0), life: 0, max: 34 + Math.random() * 36, r: 0.9 + Math.random() * 2, c: c, star: Math.random() < 0.3, g: speed ? 0.05 : 0.008 });
     }
   }
-  function say(text) {
+  function say(text, ax, ay) {
     var now = performance.now(); if (now - lastHo < 1300) return; lastHo = now;
     var b = document.createElement('span'); b.className = 'ho'; b.textContent = text;
-    b.style.left = Math.max(80, Math.min(W - 90, p.x - (p.face > 0 ? SW * 0.6 : -SW * 0.6))) + 'px';
-    b.style.top = Math.max(8, santaTop - 30) + 'px';
+    b.style.left = Math.max(80, Math.min(W - 90, ax != null ? ax : p.x - (p.face > 0 ? SW * 0.6 : -SW * 0.6))) + 'px';
+    b.style.top = Math.max(8, ay != null ? ay - 44 : santaTop - 30) + 'px';
     giftLayer.appendChild(b); setTimeout(function () { b.remove(); }, 1700);
   }
   function drop(fromX, fromY, quiet) {
-    if (sx == null) return;
+    if (sx == null && fromX == null) return;
     var c = GIFT[(Math.random() * GIFT.length) | 0], el = document.createElement('span');
     el.className = 'gift'; el.style.background = c[0]; el.style.setProperty('--rb', c[1]); el.innerHTML = '<i></i>';
     var groundTop = H - Math.max(80, Math.min(140, H * 0.13));
@@ -695,7 +719,7 @@ footer nav a:hover{color:#E9EFEC}
     while (gifts.length > max) { var old = gifts.shift(); old.el.remove(); }
     burst(o.x, o.y, 22, TRAIL);
     if (!quiet) {
-      say(HO[delivered % HO.length]);
+      say(HO[delivered % HO.length], window.__santaOff ? o.x : null, window.__santaOff ? o.y : null);
       delivered++;
       if ([1, 5, 20, 50].indexOf(delivered) > -1) track('gift_drop', { gifts_delivered: delivered });
     }
@@ -704,8 +728,9 @@ footer nav a:hover{color:#E9EFEC}
     var r = go.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var card = wl.getBoundingClientRect(); cx = card.left + card.width / 2; cy = card.top + 60;
     burst(cx, cy, 90, CONF, 2.4);
-    idle = -1e9; say('Ho ho ho! See you on the 25th!');
-    for (var g = 0; g < 4; g++) setTimeout(function () { drop(null, null, true); }, 250 + g * 220);
+    idle = -1e9; say('Ho ho ho! See you on the 25th!', window.__santaOff ? cx : null, window.__santaOff ? cy - 40 : null);
+    if (window.__santaOff && window.g3dShake) window.g3dShake();
+    for (var g = 0; g < 4; g++) setTimeout(function () { if (window.__santaOff) drop(cx + (Math.random() - 0.5) * 160, cy - 30, true); else drop(null, null, true); }, 250 + g * 220);
   };
 
   function loop(now) {
@@ -732,7 +757,7 @@ footer nav a:hover{color:#E9EFEC}
     var rx = p.face > 0 ? left + SW * 0.06 : left + SW * 0.94, ry = top + SH * 0.86;
     sx = p.face > 0 ? left + SW * 0.12 : left + SW * 0.88; sy = top + SH * 0.5; santaTop = top;
 
-    acc += (speed > 0.6 ? Math.min(4, 1 + speed * 0.3) : 0.35) * dt;
+    acc += window.__santaOff ? 0 : (speed > 0.6 ? Math.min(4, 1 + speed * 0.3) : 0.35) * dt;
     while (acc >= 1) {
       acc -= 1; if (fx.parts.length > 320) continue;
       fx.parts.push({ x: rx + (Math.random() - 0.5) * 10, y: ry + (Math.random() - 0.5) * 8, vx: -p.face * (0.2 + Math.random() * 0.6), vy: 0.15 + Math.random() * 0.5, life: 0, max: 36 + Math.random() * 44, r: 0.8 + Math.random() * 2, c: TRAIL[(Math.random() * TRAIL.length) | 0], star: Math.random() < 0.15, g: 0.008 });

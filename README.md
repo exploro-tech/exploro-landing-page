@@ -9,7 +9,7 @@ It's a static site with no build step. Upload the folder as it is to any static 
 | Path | What it is |
 |---|---|
 | `index.html` | The whole page: markup, styles and one small vanilla JS script (countdown, waitlist, snow, Santa, gifts, baubles). No framework, no build step |
-| `assets/` | Logo, 3D room render, Santa sleigh, favicons, social preview (`og-xmas.jpg`) |
+| `assets/` | Logo, Santa sleigh, favicons, social preview (`og-xmas.jpg`). The snow globe is inline SVG in `index.html` |
 | `robots.txt`, `sitemap.xml` | SEO |
 | `privacy/`, `terms/`, `delete-account/` | Legal pages served at `/privacy/`, `/terms/` and `/delete-account/`, linked from the footer and used in the Meta app settings |
 | `assets/legal.css` | Shared styles for the legal pages |
@@ -19,7 +19,8 @@ The page used to render through a bundled React + in-browser Babel runtime (`sup
 ## Features
 - **Waitlist.** Visitors join with a mobile number, an email, or both. The form posts to the backend (`POST /v1/waitlist/subscriptions`) and the "N people are already waiting" line reads `GET /v1/waitlist/stats`, refreshed every 45 s. After joining, the card opens a gift, Santa says "See you on the 25th" and drops a few presents. A browser that has joined sees the "You're on the list" state on return (localStorage).
 - **Live countdown** to 00:00 IST, 25 December 2026. At zero the countdown is replaced by "We're live. Merry Christmas!" and a **Start exploring** button.
-- **Christmas motion:** Santa's sleigh follows the cursor (or flies on his own after 3.5 s idle, on touch screens, and while someone is typing in the form); click or tap to drop a gift that bounces and stays on the snow; snow drifts with the mouse; baubles hang from the string lights and swing when the cursor brushes them; snow piles on the waitlist card and countdown tiles; a shooting star crosses the sky now and then.
+- **Snow globe hero:** an inline-SVG snow globe with a small Bengaluru street: a gift travels along a glowing route from one home to another, an exploro pin bounces over the home receiving it, windows flicker, chimney smoke rises and snow falls inside. It tilts toward the cursor and shakes (with a snow flurry) when clicked.
+- **Christmas motion:** Santa's sleigh follows the cursor (or flies on his own after 3.5 s idle, on touch screens, and while someone is typing in the form); click or tap to drop a gift that bounces and stays on the snow; snow drifts with the mouse; baubles hang from the string lights and swing when the cursor brushes them; snow piles on the countdown tiles; a shooting star crosses the sky now and then.
 - **Performance:** one canvas for snow and sparkle (pixel ratio capped at 1.5, fewer flakes on low-core devices), transform/opacity-only CSS animations, no blur filters or blend modes, and everything pauses when the tab is hidden.
 - Respects `prefers-reduced-motion`: no Santa, snow, gifts or swinging baubles; the countdown and waitlist still work.
 
