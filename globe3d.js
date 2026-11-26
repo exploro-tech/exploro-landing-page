@@ -87,6 +87,33 @@ function buildPin() {
   return g;
 }
 
+function buildParcel(w, h, d) {
+  const g = new THREE.Group();
+  const card = mat('#C89A66', { roughness: 0.95 }), tape = mat('#37E2BB', { roughness: 0.5 });
+  g.add(mesh(new THREE.BoxGeometry(w, h, d), card, 0, h / 2, 0));
+  g.add(mesh(new THREE.BoxGeometry(w * 1.01, h * 1.01, d * 0.18), tape, 0, h / 2, 0));
+  g.add(mesh(new THREE.BoxGeometry(w * 0.18, h * 1.012, d * 1.012), tape, 0, h / 2, 0));
+  g.add(mesh(new THREE.PlaneGeometry(w * 0.32, h * 0.28), mat('#F4F1EA'), w * 0.25, h * 0.32, d / 2 + 0.001));
+  return g;
+}
+
+function buildVan() {
+  const g = new THREE.Group();
+  const teal = mat('#0A6E5A', { roughness: 0.45 }), mint = mat('#37E2BB', { roughness: 0.45 }), dark = mat('#14181C', { roughness: 0.3 });
+  g.add(mesh(new THREE.BoxGeometry(0.1, 0.09, 0.15), teal, 0, 0.075, -0.015));
+  g.add(mesh(new THREE.BoxGeometry(0.1, 0.065, 0.06), mint, 0, 0.062, 0.088));
+  g.add(mesh(new THREE.BoxGeometry(0.102, 0.012, 0.152), mint, 0, 0.088, -0.015));
+  const shield = mesh(new THREE.PlaneGeometry(0.084, 0.034), dark, 0, 0.078, 0.1185); g.add(shield);
+  [-0.032, 0.032].forEach((x) => g.add(mesh(new THREE.SphereGeometry(0.008, 8, 6), glow('#FFF3C9', 2.2), x, 0.045, 0.118)));
+  const wheel = new THREE.CylinderGeometry(0.022, 0.022, 0.018, 14);
+  const wheels = [];
+  [[-0.052, 0.07], [0.052, 0.07], [-0.052, -0.06], [0.052, -0.06]].forEach(([x, z]) => {
+    const w = rot(mesh(wheel, dark, x, 0.022, z), 0, 0, Math.PI / 2); g.add(w); wheels.push(w);
+  });
+  const roofParcel = buildParcel(0.06, 0.04, 0.06); roofParcel.position.set(0, 0.12, -0.03); g.add(roofParcel);
+  return { group: g, wheels, roofParcel };
+}
+
 function buildSleigh() {
   const g = new THREE.Group();
   const red = mat('#D8352A', { roughness: 0.5 }), gold = mat('#E9C98F', { metalness: 0.6, roughness: 0.35 });
@@ -100,7 +127,9 @@ function buildSleigh() {
     g.add(mesh(new THREE.BoxGeometry(0.008, 0.035, 0.008), gold, x, 0.0, -0.06));
     g.add(mesh(new THREE.BoxGeometry(0.008, 0.035, 0.008), gold, x, 0.0, 0.06));
   });
-  g.add(scl(mesh(new THREE.SphereGeometry(0.05, 10, 8), mat('#8A5A3A'), 0, 0.12, -0.075), 1, 0.9, 0.9));
+  const p1 = buildParcel(0.075, 0.05, 0.06); p1.position.set(-0.012, 0.075, -0.08); p1.rotation.y = 0.2; g.add(p1);
+  const p2 = buildParcel(0.06, 0.045, 0.05); p2.position.set(0.01, 0.125, -0.085); p2.rotation.y = -0.3; g.add(p2);
+  const p3 = buildParcel(0.045, 0.035, 0.04); p3.position.set(-0.005, 0.17, -0.08); p3.rotation.y = 0.5; g.add(p3);
   const santa = new THREE.Group(); santa.position.set(0, 0.07, 0.01);
   santa.add(mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.075, 10), mat('#C9302C'), 0, 0.04, 0));
   santa.add(rot(mesh(new THREE.TorusGeometry(0.037, 0.006, 6, 14), mat('#1A1A1A'), 0, 0.03, 0), Math.PI / 2));
@@ -206,12 +235,12 @@ export function mountGlobe(host, options) {
     const m = new THREE.MeshBasicMaterial({ color: '#37E2BB', transparent: true });
     const d = new THREE.Mesh(dashGeo, m); d.position.copy(route.getPointAt(i / 21)); world.add(d); dashes.push(m);
   }
-  const gift = new THREE.Group();
-  gift.add(mesh(new THREE.BoxGeometry(0.045, 0.04, 0.045), mat('#E05A4E'), 0, 0.02, 0));
-  gift.add(mesh(new THREE.BoxGeometry(0.047, 0.042, 0.012), mat('#F3D592'), 0, 0.02, 0));
-  gift.add(mesh(new THREE.BoxGeometry(0.012, 0.042, 0.047), mat('#F3D592'), 0, 0.02, 0));
-  world.add(gift);
-
+  const van = buildVan(); van.group.scale.setScalar(1.55); world.add(van.group);
+  const stackA = new THREE.Group();
+  const sa1 = buildParcel(0.07, 0.05, 0.06); stackA.add(sa1);
+  const sa2 = buildParcel(0.055, 0.04, 0.05); sa2.position.y = 0.05; sa2.rotation.y = 0.4; stackA.add(sa2);
+  stackA.position.set(-0.3, GROUND, 0.22); stackA.scale.setScalar(1.35); world.add(stackA);
+  const doorParcel = buildParcel(0.07, 0.05, 0.06); doorParcel.position.set(0.33, GROUND, 0.22); doorParcel.rotation.y = -0.4; world.add(doorParcel);
   const sleigh = buildSleigh(); sleigh.group.scale.setScalar(1.4); world.add(sleigh.group);
   const deer = [buildReindeer(false), buildReindeer(true)];
   deer.forEach((d) => { d.group.scale.setScalar(1.4); world.add(d.group); });
@@ -346,12 +375,22 @@ export function mountGlobe(host, options) {
     pin.rotation.y = t * 1.2;
     const rp2 = (t * 0.6) % 1; ring.scale.setScalar(0.6 + rp2 * 1.8); ring.material.opacity = 0.9 * (1 - rp2);
 
-    giftT = (giftT + dt / 4.2) % 1;
-    const gp = Math.min(1, giftT / 0.85);
-    gift.position.copy(route.getPointAt(gp));
-    gift.position.y += Math.abs(Math.sin(gp * Math.PI * 6)) * 0.02;
-    gift.visible = giftT < 0.9;
-    gift.rotation.y = t * 2;
+    giftT = (giftT + dt / 11) % 1;
+    let vp, dir = 1, moving = true;
+    if (giftT < 0.4) vp = giftT / 0.4;
+    else if (giftT < 0.52) { vp = 1; moving = false; }
+    else if (giftT < 0.92) { vp = 1 - (giftT - 0.52) / 0.4; dir = -1; }
+    else { vp = 0; moving = false; }
+    const ease = vp * vp * (3 - 2 * vp);
+    van.group.position.copy(route.getPointAt(ease));
+    const ahead = route.getPointAt(Math.min(1, Math.max(0, ease + 0.01 * dir)));
+    if (ahead.distanceToSquared(van.group.position) > 1e-8) van.group.lookAt(ahead);
+    if (dir < 0 && ahead.distanceToSquared(van.group.position) <= 1e-8) van.group.rotation.y += 0;
+    van.group.position.y += moving ? Math.abs(Math.sin(t * 18)) * 0.004 : 0;
+    van.wheels.forEach((w) => { if (moving) w.rotation.x += dt * 14 * dir; });
+    van.roofParcel.visible = giftT < 0.46 || giftT > 0.97;
+    doorParcel.visible = giftT >= 0.46 && giftT < 0.97;
+    doorParcel.scale.setScalar(1.35 * (doorParcel.visible ? Math.min(1, (giftT - 0.46) * 25) : 1));
     dashes.forEach((m, i) => { m.opacity = 0.35 + 0.65 * Math.max(0, Math.sin(i * 0.7 - t * 5)); });
 
     renderer.render(scene, camera);
