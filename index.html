@@ -555,7 +555,7 @@ footer nav a:hover{color:#E9EFEC}
   function loadStats() {
     fetch(API + '/v1/waitlist/stats', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) renderCount(d.count); })
+      .then(function (d) { d = d && d.data ? d.data : d; if (d) renderCount(d.count); })
       .catch(function () {});
   }
   loadStats(); setInterval(function () { if (!document.hidden) loadStats(); }, 45000);
@@ -607,6 +607,7 @@ footer nav a:hover{color:#E9EFEC}
         return r.json();
       })
       .then(function (d) {
+        d = (d && d.data) || d || {};
         try { localStorage.setItem(STORE, '1'); } catch (x) {}
         showJoined(!!d.alreadySubscribed, true);
         if (typeof d.count === 'number') renderCount(d.count);
