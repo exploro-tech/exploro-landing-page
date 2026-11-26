@@ -26,7 +26,7 @@ The page used to render through a bundled React + in-browser Babel runtime (`sup
 
 ## Editing
 - **Launch time:** `var LAUNCH = new Date('2026-12-25T00:00:00+05:30')` at the top of the script in `index.html`.
-- **API address:** `<meta name="exploro-api" content="">` in `<head>`. Leave it empty locally (the page then calls `http://localhost:4000`). **Set it to the production API origin before deploying** (for example `https://api.exploro.in`); without it the page falls back to `https://exploro.in/api`. The backend must list `https://exploro.in` and `https://www.exploro.in` in `CORS_ALLOWED_ORIGINS`.
+- **API address:** `<meta name="exploro-api" content="">` in `<head>`. Leave it empty locally (the page then calls `http://localhost:4000`). **Set it to the production API origin before deploying** (for example `https://api.exploro.in`); without it the page falls back to `https://staging.exploro.in`, where the backend currently runs. The backend must list `https://exploro.in` and `https://www.exploro.in` in `CORS_ALLOWED_ORIGINS`.
 - **Subscriber count:** the number shown is stored subscribers plus `WAITLIST_COUNT_OFFSET` from the backend config (default 0).
 - **Social links:** search for `instagram.com/exploro_india` and `linkedin.com/company/exploro-india`.
 - **Analytics:** DataFast and Google Analytics 4 (`G-MWJY9E1YZN`) load in `<head>`. Links with `data-ga` send `cta_click`; a successful signup sends `waitlist_join` (`method` = phone, email or both); gift drops send `gift_drop` at 1, 5, 20 and 50 gifts.

@@ -472,7 +472,7 @@ footer nav a:hover{color:#E9EFEC}
   var meta = document.querySelector('meta[name="exploro-api"]');
   var host = location.hostname;
   var LOCAL = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost');
-  var API = ((meta && meta.content) || (LOCAL ? 'http://localhost:4000' : 'https://exploro.in/api')).replace(/\/$/, '');
+  var API = ((meta && meta.content) || (LOCAL ? 'http://localhost:4000' : 'https://staging.exploro.in')).replace(/\/$/, '');
   var $ = function (id) { return document.getElementById(id); };
   function seeded(n) { var s = n; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
