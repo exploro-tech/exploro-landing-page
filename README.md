@@ -11,6 +11,7 @@ It's a static site with no build step. Upload the folder as it is to any static 
 | `index.html` | The whole page: markup, styles and one small vanilla JS script (countdown, waitlist, snow, Santa, gifts, baubles). No framework, no build step |
 | `assets/` | Logo, Santa sleigh, favicons, social preview (`og-xmas.jpg`). The snow globe is inline SVG in `index.html` |
 | `robots.txt`, `sitemap.xml` | SEO |
+| `support/` | Contact and support page at `/support/`. Its form (`assets/contact-form.js`) posts to `POST /v1/contact-messages` on the same API origin as the waitlist; the backend emails each message to `CONTACT_FORM_EMAIL` |
 | `privacy/`, `terms/`, `delete-account/` | Legal pages served at `/privacy/`, `/terms/` and `/delete-account/`, linked from the footer and used in the Meta app settings |
 | `assets/legal.css` | Shared styles for the legal pages |
 
