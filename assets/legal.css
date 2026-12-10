@@ -202,3 +202,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   .sp-chips span{height:38px;padding:0 14px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.embed .lg-hd,.embed .lg-ft{display:none}
+.embed .lg-hero{padding-top:28px}
